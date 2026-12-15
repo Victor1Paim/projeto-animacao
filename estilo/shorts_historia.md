@@ -53,7 +53,11 @@ Regras de texto:
 - **Close de reação a cada 3 ou 4 planos.** É o principal "efeito" emocional.
 - Efeitos na imagem: partículas (fogo, água, faíscas, confete), vidro rachando, coluna de luz, telas de status em UI flutuante, números em 3D sobre a cabeça.
 
-## 5. Visual (três variantes possíveis)
+## 5. Visual
+
+**Decisão do dono (15/12):** estilo **B, bonecos de blocos bem estilizados, no visual de jogo tipo Roblox** (cabeça cilíndrica/quadrada lisa, corpo de blocos, rosto simples de decalque, cores chapadas vivas, render de jogo). **Nenhum plano pode ser imagem parada com zoom:** todo plano é vídeo com movimento real (personagem e câmera). A imagem do Gemini serve só como quadro inicial para o gerador de vídeo.
+
+### Variantes vistas nas referências
 
 | Variante | Exemplo | Descrição |
 |---|---|---|
