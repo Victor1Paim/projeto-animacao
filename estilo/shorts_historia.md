@@ -95,3 +95,88 @@ Regras de texto:
 1. Pedir ao ChatGPT (ou Claude) um **roteiro cena a cena** de uma história "in this world/nesse mundo" **e uma única imagem de referência** com os modelos dos personagens e os cenários (folha de personagens).
 2. No OpenArt: Quick Start → **Short Film**. Colar o roteiro, escolher o estilo visual (Cinematic ou personalizado), definir a duração (~45 s) e **adicionar a folha de referência**. Depois clicar em "Direct my short film".
 3. Nossa versão: roteiro escrito aqui → voz Gemini (conferida no Whisper) → folha de personagens no OpenArt → clipes de vídeo por cena no OpenArt → montagem com ffmpeg, legendas palavra por palavra, música do ElevenLabs e efeitos sonoros.
+
+
+---
+
+# 10. ESTILO ESCOLHIDO: bonecos de blocos estilizados (ref4 e ref5)
+
+Analisados quadro a quadro: tiras de 7 quadros (30 fps) em cada um dos 143 cortes (`referencias/ref4|ref5/transicoes_*.jpg`), análise plano a plano do Gemini (`video_gemini.md`) e áudio (`ref4/audio_gemini.md`). O ref5 veio **sem áudio**.
+
+## Números
+
+| Medida | ref4 (92 s) | ref5 (169 s) |
+|---|---|---|
+| Cortes | 69 | 74 |
+| Plano mediano | ~1,2 s | ~2,0 s |
+| Voz | 164 ppm, 36 pausas > 0,35 s (máx. 1,2 s) | sem áudio |
+
+## Visual
+
+- Bonecos de blocos com **plástico fosco e liso**, sem textura de pele. Cabeça quadrada de cantos arredondados, braços e pernas retangulares, mãos em bloco.
+- **Rosto de decalque 2D chapado** sobre o bloco: olhos simples (pontos, traços ou olhos grandes de anime), sobrancelhas grossas e boca de traço. Detalhes de mangá: gota de suor, lágrima em sprite, sombra embaixo dos olhos, cicatriz.
+- **A expressão muda por troca instantânea do decalque** (boca reta → sorriso, olhos meio fechados → arregalados). Não há deformação suave.
+- Cenários **low-poly** (montanhas pontudas, pinheiros de cone, telhados orientais), com névoa volumétrica.
+- **Iluminação dramática por ato:**
+  - prólogo: vermelho/laranja, com lua gigante;
+  - dia: tons pastel e neutros;
+  - noite/magia: azul-marinho e ciano, com raios de luz e bloom amarelo;
+  - flashback: sépia ou P&B com vinheta.
+- Pontos de cor emissivos: olhos neon, cristal vermelho "ERROR", letras de rank brilhando (A, C, SSS).
+- UI dentro do cenário: placas "RANK ?", letras de rank em totens e telas de status.
+
+## Câmera e movimento
+
+- **Push-in frontal em mais de 50% dos planos**: lento no suspense, rápido no impacto.
+- Contra-plongée com tilt-up para mostrar o tamanho de monstros e guerreiros (cerca de 25%).
+- Câmera tremendo (shake) em todo impacto: golpe, magia, corrente quebrando (~15%).
+- Travelling e pan lateral para apresentar grupos e lugares.
+- **Nunca parada.** Mesmo os closes têm um push-in sutil e contínuo.
+- O personagem sempre faz algo: anda, vira a cabeça, levanta o braço, cai, treme. Ninguém fica imóvel.
+- Alternância rígida: **ação/desafio → reação** (close no rosto do protagonista ou da plateia).
+
+## Transições (medidas quadro a quadro)
+
+- **~96% corte seco**, de um quadro para o outro, sem quadro intermediário.
+- Flash de luz/clarão (2 a 3 quadros de bloom branco ou dourado) só nos momentos mágicos: renascer, voltar no tempo.
+- Fade do preto/branco só na abertura e no fim de um "capítulo".
+- Snap zoom (corte na ação com zoom rápido) para impacto, uso raro.
+- Corte sempre na **batida da fala**: o novo plano entra junto com a palavra que ele mostra.
+
+## Legenda
+
+- Uma palavra por vez, no centro da tela (~45 a 50% da altura no ref5, ~70% no ref4).
+- Fonte sans **ExtraBold arredondada** (Poppins/Montserrat Black), branca com sombra/contorno escuro suave.
+- **Pop de entrada:** escala de ~60% → 100% em 3 quadros (0,1 s).
+- Palavras-chave em **amarelo/dourado** (heroes, time, genius, Rank).
+
+## Voz (ref4)
+
+- Masculina, 18 a 25 anos, **médio-grave, firme, calma e fria** (anti-herói confiante). Voz de IA limpa, sem respiração.
+- 1ª pessoa, cerca de **165 ppm**, frases curtas e secas ("Rank C. The whole clan went silent.").
+- **Micro-pausa de 0,5 a 1,2 s antes e depois de cada revelação** (Rank C, "trash", "nobody was laughing").
+- Falas de outros personagens: mesmo narrador, com tom mais sarcástico ou mais grave e ameaçador.
+- Fim: cliffhanger dito em tom baixo e misterioso, com corte seco.
+
+## Música (ref4)
+
+- Orquestral épico + trap sombrio, ~120 BPM: cordas em ostinato, 808, piano escuro, taikos.
+- Estrutura: intro sombria com riser (0 a 13 s) → batida entra no "renascimento" → **cai/esvazia na revelação ruim** (Rank C) → volta mais rápida → clímax pesado na luta → termina num drone grave.
+- Fica 8 a 12 dB abaixo da voz, com ducking.
+
+## Efeitos sonoros (ref4)
+
+- Whoosh e zumbido mágico (magia), whoosh reverso (voltar no tempo), slam sub-grave no salto de cena, chime dourado (rank alto), som seco de "bloqueio" (rank baixo), passos em pedra, baques de golpe estilo anime, risadas de deboche ao fundo e sub-drop no gancho final.
+
+## Ganchos de roteiro do gênero
+
+- "In this world / Nesse mundo" + regra de ranking/poder ("Walk into the light until it stops you").
+- O protagonista é subestimado (Rank C, "ERROR", sem bênção), mas tem um segredo (renasceu, tem um monstro sombra).
+- Humilhação → virada → um observador poderoso vê tudo (cliffhanger para a parte 2).
+
+## Produção: o que muda
+
+1. Folha de personagens **no estilo acima** (blocos foscos, rosto de decalque, low-poly, luz dramática). Nada de "Pixar".
+2. Cada plano é um **clipe de vídeo** de 3 a 5 s (OpenArt image2video), com movimento descrito no prompt: push-in, ação do personagem, troca de expressão e shake no impacto.
+3. Na montagem: corte seco na palavra, clarão só no momento mágico, legenda com pop e palavra-chave amarela.
+4. Voz Gemini fria e confiante (~165 ppm), conferida no Whisper, com pausas antes das revelações.
