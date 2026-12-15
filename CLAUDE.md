@@ -1,0 +1,56 @@
+# Projeto de Animação: ideia central
+
+## Objetivo
+
+Produzir vídeos animados que copiem e modelem o estilo de vídeos de referência enviados pelo dono do projeto. Isso inclui:
+
+- estilo visual (traço, paleta, enquadramento, tipografia);
+- tempo de voz (ritmo, pausas, ênfase);
+- animação (movimento, easing, duração dos planos);
+- transições (tipo, duração, onde caem no áudio);
+- trilha e efeitos sonoros.
+
+O trabalho segue três etapas: **analisar as referências → escrever um guia de estilo → produzir no mesmo padrão**.
+
+## Papel de cada API
+
+| Função | Serviço | Módulo |
+|---|---|---|
+| Trilha sonora | ElevenLabs (música) | `apis/elevenlabs_music.py` |
+| Transcrição com tempo por palavra e por frase | OpenAI Whisper | `apis/whisper.py` |
+| Voz e imagem, se necessário | Gemini | `apis/gemini.py` |
+
+- `checar_apis.py` testa as chaves sem gastar créditos.
+- Os modelos do Gemini podem ser trocados no `.env`.
+
+## Regras
+
+- As chaves ficam só no `.env`, que está no `.gitignore`. **Nunca** leia, imprima, copie ou faça commit do `.env`, nem cole chaves no chat.
+- Para inserir ou trocar uma chave, use uma janela local com o campo oculto (`•••`) que grave direto no `.env`.
+- Ferramentas locais disponíveis: `ffmpeg` e `yt-dlp`.
+- Responda em português.
+
+## Estado em 15/12/2026
+
+- **ElevenLabs:** a chave funciona (plano Creator). A geração de trilha ainda não foi testada.
+- **Whisper:** a chave funciona.
+- **Gemini:** a chave funciona. A geração de imagem ainda não foi testada.
+- **Voz do Gemini:** não funciona. A conta não lista modelo de voz e o servidor recusou o áudio. Para a voz, a proposta é usar o ElevenLabs, que o plano já cobre. Isso ainda não foi decidido.
+- **Skills:** há 32 skills de animação em `.claude/skills`, copiadas do repositório Victor1Paim.
+- **Referências:** a pasta `referencias/` existe, mas nenhum vídeo chegou ainda.
+
+## Fluxo para cada vídeo de referência
+
+1. Colocar o vídeo em `referencias/<nome>/` (ou baixar com `yt-dlp`).
+2. **Cortes de cena:** `ffmpeg` com `select='gt(scene,0.3)'` para obter o tempo de cada corte e a duração média dos planos.
+3. **Quadros-chave:** extrair um quadro por plano para analisar paleta, composição e tipografia.
+4. **Áudio:** separar com `ffmpeg` e transcrever com `apis/whisper.py` (tempo por palavra). Com isso, medir palavras por minuto, pausas e onde os cortes caem em relação à fala.
+5. **Guia de estilo:** registrar os números e as regras em `estilo/<nome>.md` (ritmo, duração dos planos, transições, paleta, tipografia, tipo de trilha).
+6. **Produção:** gerar voz, imagens e trilha seguindo o guia e montar o vídeo. Depois, comparar o tempo dos cortes e da fala com o da referência.
+
+## Próximos passos
+
+1. Rodar `python checar_apis.py`.
+2. Decidir qual serviço faz a voz (ElevenLabs ou Gemini).
+3. Testar a geração de imagem do Gemini e a de trilha do ElevenLabs.
+4. Receber os vídeos de referência e seguir o fluxo acima.
