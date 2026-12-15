@@ -180,3 +180,18 @@ Analisados quadro a quadro: tiras de 7 quadros (30 fps) em cada um dos 143 corte
 2. Cada plano é um **clipe de vídeo** de 3 a 5 s (OpenArt image2video), com movimento descrito no prompt: push-in, ação do personagem, troca de expressão e shake no impacto.
 3. Na montagem: corte seco na palavra, clarão só no momento mágico, legenda com pop e palavra-chave amarela.
 4. Voz Gemini fria e confiante (~165 ppm), conferida no Whisper, com pausas antes das revelações.
+
+## 11. Ref6 (hambúrguer, versão completa de 91 s): ritmo medido
+
+- **62 planos em 91 s.** Mediana de 1,32 s e média de 1,47 s. 26 planos têm menos de 1 s, 22 ficam entre 1 e 2 s, 11 entre 2 e 3 s e só 3 passam de 3 s.
+- **Fala: 228 palavras por minuto** (em inglês), com pausas curtas de 0,35 a 0,9 s, só em viradas da história. O nosso Short 01 ficou em **127 ppm**: lento demais. Meta para o português: **180 a 200 ppm**.
+- **Câmera quase parada dentro do plano** (deriva e push-in leves). O dinamismo vem do **corte**: troca de enquadramento a cada frase e às vezes a cada palavra.
+- **Variedade de planos:** aberto de cidade → médio do personagem → **POV ou insert de mãos e objetos** (embrulhar, relógio, carta) → close de reação → **contraplano** do outro personagem. Não aparecem dois planos iguais seguidos.
+- **Refrão** ("Hush, hush, hush!") com 4 a 6 cortes de 0,2 a 0,5 s no ritmo, todos em inserts. É a "assinatura" que volta a cada 10 a 15 s.
+- A legenda troca a cada palavra, acompanhando a fala rápida.
+
+### Como adaptar
+1. Cada clipe de 10 s do Muse vira **3 ou 4 planos** de 0,8 a 1,8 s: momentos diferentes do clipe e **punch-in** (corte com zoom de 1,3x a 1,6x) para criar close e plano médio a partir do mesmo clipe.
+2. Gerar no Muse **clipes curtos de 5 s de inserts**: mãos, objetos, POV, reações, contraplanos.
+3. Narração a 180–200 ppm: voz acelerada de 1,1x a 1,2x, sem pausas longas, a não ser antes do gancho.
+4. Um "refrão" visual e sonoro próprio para cada história. No Leo: o "0" acendendo com um *bzzt* e 3 cortes rápidos.
