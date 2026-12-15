@@ -18,7 +18,7 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 |---|---|---|
 | Trilha sonora | ElevenLabs (música) | `apis/elevenlabs_music.py` |
 | Transcrição com tempo por palavra e por frase | OpenAI Whisper | `apis/whisper.py` |
-| Voz e imagem, se necessário | Gemini | `apis/gemini.py` |
+| Voz (narração) e imagem, se necessário | Gemini | `apis/gemini.py` |
 
 - `checar_apis.py` testa as chaves sem gastar créditos.
 - Os modelos do Gemini podem ser trocados no `.env`.
@@ -35,7 +35,8 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 - **ElevenLabs:** a chave funciona (plano Creator). A geração de trilha ainda não foi testada.
 - **Whisper:** a chave funciona.
 - **Gemini:** a chave funciona. A geração de imagem ainda não foi testada.
-- **Voz do Gemini:** não funciona. A conta não lista modelo de voz e o servidor recusou o áudio. Para a voz, a proposta é usar o ElevenLabs, que o plano já cobre. Isso ainda não foi decidido.
+- **Voz do Gemini:** funciona e é a voz escolhida para o projeto. A falha antiga vinha da biblioteca `google-genai` 3.x, que usa a API `v1` por padrão; a voz só existe na `v1beta`, e `apis/gemini.py` já usa `v1beta`. Os modelos de voz (`gemini-2.5-flash-preview-tts`, `gemini-2.5-pro-preview-tts`) não aparecem na lista da conta, mas respondem pelo nome. Voz padrão: `Kore`.
+- **Sessões na nuvem:** as chaves vêm do ambiente, não do `.env`. Basta pôr um valor qualquer nas variáveis (ex.: `GEMINI_API_KEY=proxy-injected`).
 - **Skills:** há 32 skills de animação em `.claude/skills`, copiadas do repositório Victor1Paim.
 - **Referências:** a pasta `referencias/` existe, mas nenhum vídeo chegou ainda.
 
@@ -50,7 +51,6 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 
 ## Próximos passos
 
-1. Rodar `python checar_apis.py`.
-2. Decidir qual serviço faz a voz (ElevenLabs ou Gemini).
-3. Testar a geração de imagem do Gemini e a de trilha do ElevenLabs.
-4. Receber os vídeos de referência e seguir o fluxo acima.
+1. Escolher a voz do Gemini (nome) e o modelo (flash ou pro) ouvindo testes.
+2. Testar a geração de imagem do Gemini e a de trilha do ElevenLabs.
+3. Receber os vídeos de referência e seguir o fluxo acima.
