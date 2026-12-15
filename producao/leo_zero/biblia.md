@@ -139,3 +139,16 @@ O tremor extra eu acrescento na montagem, se precisar.
 ## 7. Conferência: Cena 01 (Muse)
 - **v1: aprovada.** Descida de câmera dos telhados até a rua, números legíveis (12, 45, 22, 63, 77), multidão andando e, no fim, um garoto de jaqueta azul de cara triste, que funciona como prévia do Leo. Usar de 0 a 6 s, ou de 0 a 4 s mais de 8 a 10 s no close.
 - v2: boa, mas os números se repetem e se sobrepõem ("27 77"). Fica como reserva.
+
+## 8. Conferência das cenas 01 a 08 (Muse, 1ª rodada)
+
+| Cena | Escolha | Situação | Problema |
+|---|---|---|---|
+| 01 | v1 | **REFAZER** | Cabeças sem número na multidão e no close final (garoto de azul e menina de amarelo). |
+| 02 | v2 | **REFAZER** | O "97" do Téo **some** depois de 2 s nas duas versões. A moeda cai do céu só na v2. |
+| 03 | v1 (0 a 5 s) | Aprovada, com ressalva | O "0" fica sempre presente. A multidão desfocada ao fundo está sem números. |
+| 04 | — | **REFAZER** | O "0" do Leo **some** depois de 1 a 2 s nas duas versões. A ação (tropeço, sorvete na cabeça, pombo) está ótima. |
+| 05 | v2 (0 a 4 s) | Aprovada | Números da multidão presentes. Depois de 4 s, o "97" fica cortado no alto e ilegível. |
+| 06 | v1 | Aprovada | O "0" fica visível o tempo todo e a porta se abre com luz. |
+| 07 | v1 | Aprovada, com ressalva | A guardiã fala de boca aberta e os números flutuam. Decidir: a guardiã fica **sem número**? Pode ser de propósito, como um mistério. |
+| 08 | v1 | Aprovada | O 0 vira um anel de fogo e depois a explosão. A v2 tem um defeito no rosto. |
