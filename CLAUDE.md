@@ -37,7 +37,7 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 - **Gemini:** a chave funciona. A geração de imagem ainda não foi testada.
 - **Voz do Gemini:** funciona e é a voz escolhida para o projeto. A falha antiga vinha da biblioteca `google-genai` 3.x, que usa a API `v1` por padrão; a voz só existe na `v1beta`, e `apis/gemini.py` já usa `v1beta`. Os modelos de voz (`gemini-2.5-flash-preview-tts`, `gemini-2.5-pro-preview-tts`) não aparecem na lista da conta, mas respondem pelo nome. Voz padrão: `Kore`.
 - **Sessões na nuvem:** as chaves vêm do ambiente, não do `.env`. Basta pôr um valor qualquer nas variáveis (ex.: `GEMINI_API_KEY=proxy-injected`).
-- **Skills:** há 38 skills de animação em `.claude/skills`. As do HyperFrames foram atualizadas e completadas a partir de heygen-com/hyperframes (commit 3a8ff7f), com 6 novas: remotion-to-hyperframes, slideshow, figma, agent-wrapped, oversized-cursor e changelog-video. FFmpeg e yt-dlp são programas, não skills; quem os usa são as skills `ffmpeg`, `video-edit` e `video-download`.
+- **Skills:** há 39 skills de animação (incluindo `mocap-boneco`, criada a partir do FreeMoCap) em `.claude/skills`. As do HyperFrames foram atualizadas e completadas a partir de heygen-com/hyperframes (commit 3a8ff7f), com 6 novas: remotion-to-hyperframes, slideshow, figma, agent-wrapped, oversized-cursor e changelog-video. FFmpeg e yt-dlp são programas, não skills; quem os usa são as skills `ffmpeg`, `video-edit` e `video-download`.
 - **Referências:** a pasta `referencias/` existe, mas nenhum vídeo chegou ainda.
 
 ## Regras da voz (Gemini)
