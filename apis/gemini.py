@@ -25,7 +25,8 @@ def _cliente():
         key = os.getenv("GEMINI_API_KEY")
         if not key:
             raise RuntimeError("GEMINI_API_KEY vazio no .env")
-        _CLIENTE = genai.Client(api_key=key)
+        # A voz (TTS) só existe na API v1beta; a biblioteca usa v1 por padrão.
+        _CLIENTE = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
     return _CLIENTE
 
 
