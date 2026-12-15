@@ -119,3 +119,23 @@ vento de rua, multidão abafada, *whoosh* ×6, moeda/plim, brilho mágico, boom 
 - Mãos ou rostos derretendo? Membros a mais?
 - Movimento compatível com o corte seguinte (direção do chicote, do zoom)?
 - Melhor trecho de 3 a 7 s marcado com o tempo de entrada e de saída.
+
+---
+
+## 6. Regra de fala dos personagens (tirada quadro a quadro do ref4 e do hamburguer)
+
+- O **narrador** é o próprio personagem principal (o Leo, em 1ª pessoa ou contando). De vez em quando, entra a fala de outro personagem.
+- **Não há sincronia labial.** Quem fala ganha um plano **médio ou close, de frente**, com a **boca do decalque aberta e parada** (um "o" pequeno ou boca de fala) durante toda a frase.
+- O "movimento de fala" vem de **micro-tremidas e balanço** do corpo e da cabeça (de 2 a 4 px, de 6 a 10 vezes por segundo) mais um push-in lento. No ref4, o herói fala "Any last words?" com a boca aberta, o corpo quase parado e só a câmera e o tremor vivos.
+- Depois da fala, **corte seco para o close de reação** de quem ouve: rosto parado, expressão trocada (sorriso de canto, susto).
+- No ref4 e no hamburguer, a fala ocupa um plano de 1 a 2 s. A legenda continua palavra por palavra.
+
+**Trecho para colar no prompt VID quando o personagem fala:**
+```
+TALKING: the character faces the camera in a medium close-up, mouth decal OPEN as if speaking (held open, no lip-sync), tiny rhythmic head bobs and body jitters as if talking energetically, slow push-in. Background characters stay still.
+```
+O tremor extra eu acrescento na montagem, se precisar.
+
+## 7. Conferência: Cena 01 (Muse)
+- **v1: aprovada.** Descida de câmera dos telhados até a rua, números legíveis (12, 45, 22, 63, 77), multidão andando e, no fim, um garoto de jaqueta azul de cara triste, que funciona como prévia do Leo. Usar de 0 a 6 s, ou de 0 a 4 s mais de 8 a 10 s no close.
+- v2: boa, mas os números se repetem e se sobrepõem ("27 77"). Fica como reserva.
