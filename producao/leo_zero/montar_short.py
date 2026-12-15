@@ -11,18 +11,18 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 R = Path("producao/leo_zero")
 M, V, S, T = R / "muse", R / "voz", R / "sfx", R / "tmp"
 W, H, FPS = 1080, 1920, 30
-PAD = 0.45  # respiro depois de cada bloco de voz
+PAD = 0.2  # respiro depois de cada bloco de voz
 
 # cena: (clipe, [(entrada, saída), ...], efeito)
-CENAS = [
-    ("cena01_v1", [(0.0, 3.4), (7.8, 10.0)], None),
-    ("cena02_v1", [(0.0, 3.6)], None),
-    ("cena03_v1", [(0.5, 3.9)], "clarao"),
+CENAS = [  # trecho: (entrada, saída[, zoom, centro_x, centro_y]) — zoom = punch-in no mesmo clipe
+    ("cena01_v1", [(0.0, 1.3), (4.4, 5.5, 1.3, 0.5, 0.45), (7.6, 8.6), (9.0, 10.0, 1.3, 0.45, 0.4)], None),
+    ("cena02_v1", [(0.0, 1.4), (1.6, 2.9, 1.3, 0.5, 0.35), (3.0, 4.0, 2.0, 0.3, 0.7)], None),
+    ("cena03_v1", [(0.5, 1.6), (3.0, 4.3, 1.4, 0.5, 0.35)], "clarao"),
     ("cena04_v2", [(0.0, 1.0), (3.0, 4.2), (6.3, 7.9)], "zero"),
-    ("cena05_v2", [(0.0, 3.0)], "fala"),
-    ("cena06_v1", [(3.0, 9.3)], None),
-    ("cena07_v1", [(0.0, 4.2), (6.0, 10.0)], "fala"),
-    ("cena08_v1", [(2.0, 8.6)], None),
+    ("cena05_v2", [(0.0, 1.0), (1.0, 2.0, 1.5, 0.45, 0.35), (2.0, 3.0)], "fala"),
+    ("cena06_v1", [(3.0, 4.4), (5.0, 6.3, 1.5, 0.5, 0.4), (7.6, 9.4)], None),
+    ("cena07_v1", [(0.0, 1.4), (2.0, 3.5, 1.5, 0.35, 0.4), (6.0, 7.4), (8.2, 10.0, 1.4, 0.62, 0.3)], "fala"),
+    ("cena08_v1", [(2.0, 3.4), (4.0, 5.4, 1.3, 0.5, 0.3), (6.4, 8.6)], None),
 ]
 # efeitos: (arquivo, cena, segundos dentro da cena, volume)
 SFX = [("vento", 0, 0.0, 0.5), ("whoosh", 0, 3.25, 0.8), ("whoosh", 1, -0.15, 0.9), ("moeda", 1, 1.4, 0.8),
@@ -79,13 +79,21 @@ def main():
     partes, inicio, palavras, t0 = [], [], [], 0.0
     for i, ((clipe, trechos, efeito), voz) in enumerate(zip(CENAS, vozes)):
         alvo = dur(voz) + PAD + (0.15 if i else 0.1)
-        bruto = sum(b - a for a, b in trechos)
+        bruto = sum(tr[1] - tr[0] for tr in trechos)
         vel = bruto / alvo  # ajusta a duração da cena à fala (com setpts)
-        for j, (a, b) in enumerate(trechos):
+        for j, tr in enumerate(trechos):
+            a, b, z, cx, cy = (*tr, 1.0, 0.5, 0.5)[:5] if len(tr) == 2 else tr
             seg = T / f"c{i}_{j}.mp4"
             vf = [f"trim={a}:{b}", "setpts=PTS-STARTPTS", f"setpts=PTS/{vel:.4f}", f"fps={FPS}",
                   f"scale={W}:{H}:force_original_aspect_ratio=increase", f"crop={W}:{H}"]
-            if efeito == "fala":  # tremidinha de fala (boca aberta já vem do Muse)
+            if z > 1:  # punch-in: aproxima no mesmo clipe para criar close/médio
+                zw, zh = int(W * z), int(H * z)
+                vf[-1] = (f"crop={W}:{H}:x=min(max({cx}*iw-{W//2}\\,0)\\,iw-{W}):"
+                          f"y=min(max({cy}*ih-{H//2}\\,0)\\,ih-{H})")
+                vf.insert(-1, f"scale={zw}:{zh}")
+            if efeito == "fala" and z > 1:  # tremidinha junto com o punch-in
+                vf[-1] = vf[-1].replace(":y=", "+5*sin(t*47):y=") + "+4*sin(t*61)"
+            elif efeito == "fala":  # tremidinha de fala (boca aberta já vem do Muse)
                 vf[-1] = (f"scale={int(W*1.05)}:{int(H*1.05)},crop={W}:{H}:"
                           f"x=(iw-{W})/2+5*sin(t*47):y=(ih-{H})/2+4*sin(t*61)")
             if efeito == "clarao" and j == 0:
