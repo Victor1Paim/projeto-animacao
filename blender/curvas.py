@@ -39,22 +39,42 @@ def _chave(fc, quadro, valor):
 
 
 def _fcurve(obj, prop, indice):
-    obj.keyframe_insert(data_path=prop, index=indice)  # garante a action/fcurve
-    act = obj.animation_data.action
-    for fc in getattr(act, "fcurves", []) or []:
-        if fc.data_path == prop and fc.array_index == indice:
-            return fc
-    # Blender 4.4+/5.x: actions em camadas
-    from bpy_extras import anim_utils
-    slot = obj.animation_data.action_slot
-    cb = anim_utils.action_get_channelbag_for_slot(act, slot)
-    return cb.fcurves.find(prop, index=indice) or cb.fcurves.new(prop, index=indice)
+    """Acha ou cria a fcurve de obj.<prop>[indice] SEM deixar chave extra."""
+    def achar():
+        ad = obj.animation_data
+        if not ad or not ad.action:
+            return None
+        act = ad.action
+        curvas = getattr(act, "fcurves", None)
+        if curvas is None:  # Blender 4.4+/5.x: actions em camadas
+            from bpy_extras import anim_utils
+            cb = anim_utils.action_get_channelbag_for_slot(act, ad.action_slot)
+            curvas = cb.fcurves if cb else []
+        for fc in curvas:
+            if fc.data_path == prop and fc.array_index == indice:
+                return fc
+        return None
+
+    fc = achar()
+    if fc is None:
+        obj.keyframe_insert(data_path=prop, index=indice)  # cria o canal
+        fc = achar()
+        fc.keyframe_points.clear()  # remove a chave provisória no quadro atual
+    return fc
 
 
 def animar(obj, prop, indice, v0, v1, quadro_ini, quadro_fim, curva="pico"):
     """Anima obj.<prop>[indice] de v0 a v1 com um preset (nome) ou tupla cubic-bezier."""
     x1, y1, x2, y2 = PRESETS[curva] if isinstance(curva, str) else curva
     fc = _fcurve(obj, prop, indice)
+    existe = lambda q: any(abs(k.co[0] - q) < 1e-3 for k in fc.keyframe_points)
+    ja_ini, ja_fim = existe(quadro_ini), existe(quadro_fim)
+    if ja_ini:  # guarda a alça de entrada do trecho anterior
+        k0 = next(k for k in fc.keyframe_points if abs(k.co[0] - quadro_ini) < 1e-3)
+        hl_ini = tuple(k0.handle_left)
+    if ja_fim:
+        k1 = next(k for k in fc.keyframe_points if abs(k.co[0] - quadro_fim) < 1e-3)
+        hr_fim = tuple(k1.handle_right)
     _chave(fc, quadro_ini, v0); _chave(fc, quadro_fim, v1)
     # inserir chaves realoca a lista: buscar de novo pelo quadro
     a = next(k for k in fc.keyframe_points if abs(k.co[0] - quadro_ini) < 1e-3)
@@ -62,8 +82,9 @@ def animar(obj, prop, indice, v0, v1, quadro_ini, quadro_fim, curva="pico"):
     dt, dv = quadro_fim - quadro_ini, v1 - v0
     a.handle_right = (quadro_ini + x1 * dt, v0 + y1 * dv)
     b.handle_left = (quadro_ini + x2 * dt, v0 + y2 * dv)
-    a.handle_left = (quadro_ini - x1 * dt, v0 - y1 * dv)
-    b.handle_right = (quadro_fim + (1 - x2) * dt, v1 + (1 - y2) * dv)
+    # alças de fora do trecho: mantém as do trecho vizinho, se houver
+    a.handle_left = hl_ini if ja_ini else (quadro_ini - x1 * dt, v0 - y1 * dv)
+    b.handle_right = hr_fim if ja_fim else (quadro_fim + (1 - x2) * dt, v1 + (1 - y2) * dv)
     fc.update()
     return fc
 
