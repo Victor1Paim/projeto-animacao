@@ -40,6 +40,16 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 - **Skills:** há 32 skills de animação em `.claude/skills`, copiadas do repositório Victor1Paim.
 - **Referências:** a pasta `referencias/` existe, mas nenhum vídeo chegou ainda.
 
+## Regras da voz (Gemini)
+
+- O TTS do Gemini costuma criar **leves cortes** no áudio (palavras ou sílabas engolidas, emendas). Todo áudio gerado passa **sempre** pelo Whisper (`apis/whisper.py`) e é comparado palavra a palavra com o roteiro. Se faltar palavra ou houver salto de tempo estranho, gerar de novo aquele trecho.
+- Gerar a narração em blocos curtos (1 a 3 frases) facilita refazer só o trecho com defeito.
+
+## Referências
+
+- Vídeos locais em `referencias/<nome>/`.
+- Novas referências chegam pela pasta do Google Drive: https://drive.google.com/drive/folders/134mG7St6oLK09x_xPlvOFSPwd9pfkhMk
+
 ## Fluxo para cada vídeo de referência
 
 1. Colocar o vídeo em `referencias/<nome>/` (ou baixar com `yt-dlp`).
