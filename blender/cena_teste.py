@@ -139,7 +139,7 @@ for i in range(3):
     animar(num, "scale", i, 0.0, 0.0, 1, 64, "linear"); animar(num, "scale", i, 0.0, 1.0, 64, 72, "passa")
 bpy.ops.object.light_add(type="POINT", location=(0, -0.4, 3.4)); pl = bpy.context.object; pl.parent = raiz
 pl.data.color = (0.3, 0.9, 1); pl.data.energy = 0; pl.data.keyframe_insert("energy", frame=64)
-pl.data.energy = 120; pl.data.keyframe_insert("energy", frame=70)
+pl.data.energy = 25; pl.data.keyframe_insert("energy", frame=70)
 
 # ---------- câmera: push-in 'pico' + tremor no susto ----------
 bpy.ops.object.camera_add(location=(0, -7.5, 1.7), rotation=(math.radians(88), 0, 0))
