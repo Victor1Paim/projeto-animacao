@@ -45,6 +45,11 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 - O TTS do Gemini costuma criar **leves cortes** no áudio (palavras ou sílabas engolidas, emendas). Todo áudio gerado passa **sempre** pelo Whisper (`apis/whisper.py`) e é comparado palavra a palavra com o roteiro. Se faltar palavra ou houver salto de tempo estranho, gerar de novo aquele trecho.
 - Gerar a narração em blocos curtos (1 a 3 frases) facilita refazer só o trecho com defeito.
 
+## Curvas de animação
+
+- Editor de curvas da casa (estilo After Effects): `ferramentas/editor_de_curvas.html`. O botão "Copiar chaves" gera um JSON.
+- `blender/curvas.py` aplica no Blender os presets do editor (`pico` é o padrão da casa, `pico_suave`, `arranque`, `freio`, `geo`, `easy`, `estalo`, `passa`...) ou o JSON copiado (`animar_json`). Todo movimento de câmera e personagem usa essas curvas, nunca a interpolação padrão do Blender.
+
 ## Referências
 
 - Vídeos locais em `referencias/<nome>/`.
