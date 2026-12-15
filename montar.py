@@ -7,7 +7,7 @@ Uso:
 - Os clipes são cortados/esticados para cobrir a duração da voz (o último clipe
   congela no fim se faltar imagem).
 - Legenda: uma palavra por vez, fonte grossa branca com contorno preto; as palavras
-  em --destaque ficam vermelhas (guia estilo/shorts_historia.md, seção 6).
+  em --destaque ficam amarelas; entrada com pop 60%->100% em 0,1 s (guia estilo/shorts_historia.md, seção 6).
 - Música com ducking pela voz; volume final -14 LUFS; fim em corte seco.
 """
 import argparse
@@ -35,7 +35,7 @@ PlayResY: {H}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginV
-Style: P, DejaVu Sans, 92, &H00FFFFFF, &H00000000, &H80000000, -1, 1, 7, 3, 2, 560
+Style: P, DejaVu Sans, 92, &H00FFFFFF, &H00202020, &H80000000, -1, 1, 6, 4, 2, 820
 
 [Events]
 Format: Layer, Start, End, Style, Text
@@ -45,9 +45,9 @@ Format: Layer, Start, End, Style, Text
         fim = palavras[i + 1]["start"] if i + 1 < len(palavras) else w["end"] + 0.4
         txt = w["word"].strip()
         chave = re.sub(r"[^\wà-ú]", "", txt.lower())
-        cor = r"{\c&H3030FF&}" if chave in destaque else ""
-        # "pop" de entrada: escala 120% -> 100% em 80 ms
-        pop = r"{\fscx120\fscy120\t(0,80,\fscx100\fscy100)}"
+        cor = r"{\c&H00D7FF&}" if chave in destaque else ""
+        # "pop" de entrada: escala 60% -> 100% em 0,1 s (ref4/ref5)
+        pop = r"{\fscx60\fscy60\t(0,100,\fscx100\fscy100)}"
         linhas.append(f"Dialogue: 0,{_t(w['start'])},{_t(max(fim, w['start'] + 0.12))},P,{pop}{cor}{txt}")
     saida.write_text(cab + "\n".join(linhas) + "\n", encoding="utf-8")
 
