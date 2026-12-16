@@ -7,6 +7,10 @@ Cada plano: (clipe, entrada, saída, opções). Opções:
   z, cx, cy  punch-in (zoom no mesmo clipe, centro em fração do quadro)
   fala       tremidinha de fala
   clarao     entra com flash branco
+  entra      "zoom": zoom-through de 5 quadros com desfoque (transição das referências)
+  tremor     tremida de impacto que morre em 0,3 s
+  preto      entra saindo do preto (troca de cenário: dia para noite)
+  tag        nome de quem fala, em etiqueta no alto (como nas referências)
   zero       chaves [(t desde a entrada, x, y)] do 0 colocado na edição (em 1080x1920)
 Só os trechos que cumprem a regra dos números (conferidos quadro a quadro).
 """
@@ -21,21 +25,27 @@ W, H, FPS = 1080, 1920, 30
 PAD, CAUDA = 0.2, 1.2  # respiro depois de cada fala; sobra no fim para a explosão
 
 BLOCOS = [
-    [("cena01_v1", 0.0, 1.3, {}), ("s02_v1", 3.0, 4.6, {}),  # 1. Nesse mundo...
+    [("cena01_v1", 0.0, 1.3, {}), ("s02_v1", 3.0, 4.6, {"entra": "zoom"}),  # 1. Nesse mundo...
      ("cena01_v1", 9.0, 10.0, {"z": 1.3, "cx": .45, "cy": .4}), ("s03_v1", 2.0, 4.0, {})],
-    [("cena02_v1", 0.0, 1.0, {}), ("s05_v2", 0.6, 1.8, {}), ("s06_v1", 1.2, 2.4, {})],  # 2. Quanto maior...
-    [("cena03_v1", 0.5, 1.4, {"clarao": 1}), ("s08_v1", 0.6, 1.8, {"clarao": 1}),  # 3. Mas o Leo...
+    [("cena02_v1", 0.0, 1.0, {}), ("s05_v2", 0.6, 1.8, {"entra": "zoom"}), ("s06_v1", 1.2, 2.4, {"entra": "zoom"})],  # 2. Quanto maior...
+    [("cena03_v1", 0.5, 1.4, {"clarao": 1}), ("s08_v1", 0.6, 1.8, {"clarao": 1, "tremor": 1}),  # 3. Mas o Leo...
      ("s09_v1", 0.5, 1.9, {})],
-    [("cena04_v2", 0.0, 0.6, {}), ("s11_v1", 2.8, 3.9, {}), ("s12_v2", 0.5, 1.2, {}),  # 4. Tudo dava errado
+    [("cena04_v2", 0.0, 0.6, {}), ("s11_v1", 2.8, 3.9, {}), ("s12_v2", 0.5, 1.2, {"tremor": 1}),  # 4. Tudo dava errado
      ("s13_v1", 3.0, 3.8, {})],
-    [("s14_v1", 0.3, 1.3, {}), ("s15_v1", 0.8, 1.9, {"fala": 1}), ("s16_v1", 1.0, 1.8, {})],  # 5. E todo mundo...
-    [("s17_v2", 1.0, 2.2, {}), ("cena06_v1", 3.0, 4.0, {}),  # 6. Até que uma noite...
+    [("s14_v1", 0.3, 1.3, {"entra": "zoom"}), ("s16_v1", 1.0, 1.7, {"entra": "zoom"}),  # 5. E todo mundo... + Téo
+     ("s15_v1", 0.8, 1.9, {"fala": 1, "tag": "TÉO", "entra": "zoom"}),
+     ("s15_v1", 0.8, 1.7, {"z": 1.35, "cx": .5, "cy": .4, "fala": 1, "tag": "TÉO"})],
+    [("s17_v2", 1.0, 2.2, {"preto": 1}), ("cena06_v1", 3.0, 4.0, {}),  # 6. Até que uma noite...
      ("s19_v2", 2.4, 4.2, {"zero": [(0, 365, 749), (0.6, 326, 754), (1.1, 258, 738), (1.6, 222, 754),
                                      (1.8, 210, 760)]}),
      ("s20_v2", 1.0, 2.0, {}), ("cena06_v1", 7.6, 8.6, {})],
-    [("s22_v1", 0.4, 1.8, {}), ("cena07_v1", 0.0, 1.4, {}), ("s24_v1", 1.5, 3.0, {}),  # 7. Lá dentro...
-     ("cena07_v1", 2.0, 3.5, {"z": 1.5, "cx": .35, "cy": .4, "fala": 1}), ("s25_v2", 1.0, 2.5, {})],
-    [("s26_v1", 1.5, 3.0, {}), ("cena08_v1", 4.0, 5.8, {}),  # 8. E naquele momento...
+    [("s22_v1", 0.4, 1.8, {}), ("cena07_v1", 0.0, 1.4, {"entra": "zoom"}),  # 7. Lá dentro... + guardiã
+     ("s24_v1", 1.5, 3.0, {"tag": "GUARDIÃ"}),
+     ("cena07_v1", 5.0, 7.0, {"fala": 1, "tag": "GUARDIÃ", "entra": "zoom"}),
+     ("cena07_v1", 7.0, 8.5, {"z": 1.45, "cx": .33, "cy": .42, "fala": 1, "tag": "GUARDIÃ"}),
+     ("s25_v2", 1.0, 2.5, {"entra": "zoom"}),
+     ("cena07_v1", 8.5, 9.8, {"fala": 1, "tag": "GUARDIÃ"})],
+    [("s26_v1", 1.5, 3.0, {}), ("cena08_v1", 4.0, 5.8, {"clarao": 1, "tremor": 1}),  # 8. E naquele momento...
      ("s28_v2", 1.5, 3.0, {"z": 1.8, "cx": .62, "cy": .38})],  # punch-in tira o texto "LEO 0" da esquerda
 ]
 # efeitos: (arquivo, bloco, segundos dentro do bloco, volume)
@@ -96,11 +106,25 @@ def plano(saida, clipe, a, b, op, vel):
         x, y = f"(iw-{W})/2", f"(ih-{H})/2"
         if jit:
             vf.append(f"scale={int(W*1.05)}:{int(H*1.05)}")
+        elif op.get("tremor"):
+            vf.append(f"scale={int(W*1.06)}:{int(H*1.06)}")
     if jit:  # tremidinha de fala
         x, y = f"{x}+5*sin(t*47)", f"{y}+4*sin(t*61)"
+    if op.get("tremor"):  # tremida de impacto
+        x, y = f"{x}+26*sin(t*83)*exp(-t*11)", f"{y}+20*sin(t*71)*exp(-t*11)"
     vf.append(f"crop={W}:{H}:x='{x}':y='{y}'")
+    if op.get("entra") == "zoom":
+        vf += [f"zoompan=z='if(lt(on\\,5)\\,1.18-0.036*on\\,1)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2'"
+               f":d=1:s={W}x{H}:fps={FPS}", "gblur=sigma=14:enable='lt(t\\,0.13)'"]
     if op.get("clarao"):
         vf.append("fade=in:st=0:d=0.1:color=white")
+    if op.get("preto"):
+        vf.append("fade=in:st=0:d=0.35:color=black")
+    if op.get("tag"):
+        fonte = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        vf.append(f"drawtext=fontfile={fonte}:text='{op['tag']}':fontsize=46:fontcolor=white:"
+                  f"box=1:boxcolor=0xE0312B@0.92:boxborderw=18:x=(w-tw)/2:y=h*0.74:"
+                  f"alpha='min(1\\,t/0.12)'")
     filtro, ent = ",".join(vf), ["-i", str(M / f"{clipe}.mp4")]
     if "zero" in op:
         ent += ["-loop", "1", "-i", str(T / "zero.png")]

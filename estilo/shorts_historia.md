@@ -195,3 +195,24 @@ Analisados quadro a quadro: tiras de 7 quadros (30 fps) em cada um dos 143 corte
 2. Gerar no Muse **clipes curtos de 5 s de inserts**: mãos, objetos, POV, reações, contraplanos.
 3. Narração a 180–200 ppm: voz acelerada de 1,1x a 1,2x, sem pausas longas, a não ser antes do gancho.
 4. Um "refrão" visual e sonoro próprio para cada história. No Leo: o "0" acendendo com um *bzzt* e 3 cortes rápidos.
+
+## 12. Ref7 e Ref8 (saga "Valdrak", 1ª pessoa): falas de personagens e transições
+
+Medidas: ref7 com 168,5 s, 30 cortes e 161 ppm; ref8 com 162 s, 26 cortes e 158 ppm. Os planos duram de 5 a 6 s, mas há movimento dentro deles (HUD, números de dano, personagem se mexendo).
+
+**Troca de voz quando um personagem fala** (medida pelo tom médio):
+- Narrador, cerca de 110 Hz.
+- Varek ("Nada pessoal, Dorben..."): outra voz, mais aguda (cerca de 144 Hz). A imagem corta para ele em plano médio, com uma etiqueta de nome em cima.
+- Rei Caído ("Eu também já fui jogador, garoto..."): voz grave com eco. A imagem são olhos roxos no escuro e um flashback em círculo ("HÁ MUITOS ANOS").
+- Sistema ("Vida, zero. Conversão em monstro, iniciada"): voz processada, robótica, com janela de HUD na tela.
+- Sempre o narrador anuncia ("aí a voz do Rei falou...") e o personagem fala em seguida, sem sincronia labial.
+
+**Transições observadas, quadro a quadro:**
+1. Corte seco é a regra (a maioria).
+2. Clarão branco de 2 ou 3 quadros em impacto e revelação (golpe, "conversão cancelada", acordar no campo).
+3. Tela vermelha ou tremida no golpe (dano em números vermelhos).
+4. Fade pelo preto na troca de mundo ou de tempo (morte, depois o campo).
+5. Janela de HUD que abre com zoom sobre o plano, em vez de cortar.
+6. Silhueta sobre cor chapada (vermelho ou roxo) em momentos de traição ou flashback.
+
+**O que a montagem passou a usar** (`montar_v2.py`): `fala` (tremidinha), `tag` (nome de quem fala no terço de baixo), `entra: zoom` (zoom-through de 5 quadros com desfoque), `tremor` (impacto), `clarao` e `preto` (troca de cenário). Vozes: guardiã com Gacrux (-1 semitom e eco), Téo com Puck (+3 semitons). As duas foram conferidas no Whisper; a Fenrir engoliu o "Ei" e foi descartada.
