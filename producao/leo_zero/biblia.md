@@ -152,3 +152,9 @@ O tremor extra eu acrescento na montagem, se precisar.
 | 06 | v1 | Aprovada | O "0" fica visível o tempo todo e a porta se abre com luz. |
 | 07 | v1 | Aprovada, com ressalva | A guardiã fala de boca aberta e os números flutuam. Decidir: a guardiã fica **sem número**? Pode ser de propósito, como um mistério. |
 | 08 | v1 | Aprovada | O 0 vira um anel de fogo e depois a explosão. A v2 tem um defeito no rosto. |
+
+## 9. Lições do pacote mestre v2 (Muse)
+- **Nunca pôr nomes entre aspas no prompt** ("PICO", "FREIO", nomes de personagem como rótulo). O Muse desenhou essas palavras em placas e mochilas. Descrever a curva só pelo comportamento ("slow start, fast middle, soft settle"), sem o nome.
+- O Muse diz que conferiu a regra dos números, mas falha. Exemplos: o "LEO 0" escrito no S28 v2 e o Leo sem o 0 no S19. **Sempre conferir por conta própria.**
+- Correções feitas na montagem: punch-in de 1,8x no S28 para tirar o texto e o 0 colocado por cima da cabeça do Leo no S19, acompanhando o movimento.
+- Planos com cabeças sem número só entram no trecho limpo. Exemplos: o S02 só de 3 a 4,6 s, depois que os números aparecem; o S12 só no close.
