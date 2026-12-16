@@ -158,3 +158,7 @@ O tremor extra eu acrescento na montagem, se precisar.
 - O Muse diz que conferiu a regra dos números, mas falha. Exemplos: o "LEO 0" escrito no S28 v2 e o Leo sem o 0 no S19. **Sempre conferir por conta própria.**
 - Correções feitas na montagem: punch-in de 1,8x no S28 para tirar o texto e o 0 colocado por cima da cabeça do Leo no S19, acompanhando o movimento.
 - Planos com cabeças sem número só entram no trecho limpo. Exemplos: o S02 só de 3 a 4,6 s, depois que os números aparecem; o S12 só no close.
+
+## 10. Pausa (16/12/2026): próximo passo
+- O dono pediu: a guardiã com voz claramente FEMININA (a Gacrux com -1 semitom e eco soou masculina) e o Téo com outra voz.
+- Opções já pensadas: guardiã com Vindemiatrix, Achernar ou Leda, sem baixar o tom e com eco leve; Téo com Zephyr, Laomedeia ou Achird a +2 semitons (voz de criança). Conferir no Whisper, juntar em voz/b05 e b07 (originais em voz/orig) e rodar montar_v2.py.
