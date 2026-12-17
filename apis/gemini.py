@@ -2,7 +2,9 @@
 
 Uso:
   python -m apis.gemini voz "Diga com animação: bem-vindos!" output/fala.wav
-  python -m apis.gemini imagem "personagem estilo flat, raposa laranja" output/raposa.png
+  python -m apis.gemini imagem "personagem estilo flat, raposa laranja" output/raposa.png [9:16]
+
+O formato da imagem é opcional (1:1, 9:16, 16:9, 3:4, 4:3...). Sem ele, sai 1:1.
 """
 import os
 import sys
@@ -56,10 +58,17 @@ def gerar_voz(texto: str, saida: str, voz: str | None = None) -> Path:
     return out
 
 
-def gerar_imagem(prompt: str, saida: str) -> Path:
+def gerar_imagem(prompt: str, saida: str, formato: str | None = None) -> Path:
+    config = None
+    if formato:
+        config = types.GenerateContentConfig(
+            response_modalities=["IMAGE"],
+            image_config=types.ImageConfig(aspect_ratio=formato),
+        )
     resp = _cliente().models.generate_content(
         model=os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image"),
         contents=prompt,
+        config=config,
     )
     for part in resp.candidates[0].content.parts:
         if part.inline_data:
@@ -87,4 +96,5 @@ def _existe(c, modelo: str) -> bool:
 
 if __name__ == "__main__":
     modo, texto, saida = sys.argv[1], sys.argv[2], sys.argv[3]
-    print(gerar_voz(texto, saida) if modo == "voz" else gerar_imagem(texto, saida))
+    extra = sys.argv[4] if len(sys.argv) > 4 else None
+    print(gerar_voz(texto, saida) if modo == "voz" else gerar_imagem(texto, saida, extra))
