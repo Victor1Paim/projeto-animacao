@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fim da escala 6x1: o que muda</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; width: 360px; height: 640px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Fim da escala 6x1: 26,4 s, 1080x1920, 30 fps.
+// Regras (Método SVA, módulo 7): três camadas fixas (título, elemento, legenda),
+// fundo liso #0B0B0B com vinheta, uma cor de destaque (#E6007A), verde = certo,
+// vermelho = erro, no máximo 2 famílias de fonte, área segura x 70-940 / y 250-1440,
+// um micro movimento por tela, entrada e saída por desfoque de 0,22 s com curva
+// de saída exponencial sem overshoot, câmera parada, fim que não congela.
+const W = 1080, H = 1920, DUR = 26.4;
+const CX = 505;               // centro da área segura (70 a 940)
+const SAFE_W = 870;
+const MAG = '#E6007A', GREEN = '#22C55E', RED = '#EF4444', BG = '#0B0B0B', WHITE = '#F5F5F5';
+const SANS = 'Inter', SERIF = 'DejaVu Serif';
+
+const WORDS = [{"w": "A", "s": 0.4, "e": 0.68}, {"w": "escala", "s": 0.68, "e": 0.88}, {"w": "6", "s": 0.88, "e": 1.46}, {"w": "por", "s": 1.46, "e": 1.66}, {"w": "1", "s": 1.66, "e": 1.78}, {"w": "acabou", "s": 1.78, "e": 2.24}, {"w": "E", "s": 2.66, "e": 2.82}, {"w": "agora", "s": 2.82, "e": 3.06}, {"w": "A", "s": 3.32, "e": 3.5}, {"w": "jornada", "s": 3.5, "e": 3.74}, {"w": "máxima", "s": 3.74, "e": 4.22}, {"w": "caiu", "s": 4.22, "e": 4.44}, {"w": "de", "s": 4.44, "e": 4.58}, {"w": "44", "s": 4.58, "e": 5.26}, {"w": "para", "s": 5.26, "e": 5.5}, {"w": "42", "s": 5.5, "e": 6.3}, {"w": "horas", "s": 6.3, "e": 6.7}, {"w": "por", "s": 6.7, "e": 7.3}, {"w": "semana", "s": 6.95, "e": 7.3}, {"w": "São", "s": 7.9, "e": 7.92}, {"w": "duas", "s": 7.92, "e": 8.52}, {"w": "folgas", "s": 8.52, "e": 8.88}, {"w": "remuneradas", "s": 8.88, "e": 9.58}, {"w": "E", "s": 9.88, "e": 10.0}, {"w": "o", "s": 10.0, "e": 10.4}, {"w": "salário", "s": 10.18, "e": 10.4}, {"w": "não", "s": 10.4, "e": 10.66}, {"w": "pode", "s": 10.66, "e": 11.14}, {"w": "diminuir", "s": 11.14, "e": 11.66}, {"w": "Em", "s": 12.1, "e": 12.2}, {"w": "dezembro", "s": 12.2, "e": 12.86}, {"w": "de", "s": 12.86, "e": 13.3}, {"w": "2027", "s": 13.3, "e": 14.68}, {"w": "o", "s": 15.0, "e": 15.26}, {"w": "limite", "s": 15.26, "e": 15.46}, {"w": "cai", "s": 15.46, "e": 15.84}, {"w": "para", "s": 15.84, "e": 16.16}, {"w": "40", "s": 16.16, "e": 16.82}, {"w": "horas", "s": 16.82, "e": 17.2}, {"w": "Confere", "s": 17.88, "e": 18.1}, {"w": "o", "s": 18.1, "e": 18.32}, {"w": "seu", "s": 18.32, "e": 18.54}, {"w": "holerite", "s": 18.54, "e": 19.14}, {"w": "e", "s": 19.14, "e": 19.6}, {"w": "na", "s": 19.6, "e": 19.8}, {"w": "dúvida", "s": 19.8, "e": 20.14}, {"w": "fala", "s": 20.66, "e": 20.66}, {"w": "com", "s": 20.66, "e": 20.96}, {"w": "o", "s": 20.96, "e": 21.04}, {"w": "RH", "s": 21.04, "e": 21.5}, {"w": "ou", "s": 21.5, "e": 21.92}, {"w": "com", "s": 21.92, "e": 22.1}, {"w": "o", "s": 22.1, "e": 22.24}, {"w": "sindicato", "s": 22.24, "e": 22.76}, {"w": "Salva", "s": 23.5, "e": 23.58}, {"w": "esse", "s": 23.58, "e": 23.84}, {"w": "vídeo", "s": 23.84, "e": 24.08}, {"w": "pra", "s": 24.08, "e": 24.28}, {"w": "não", "s": 24.28, "e": 24.4}, {"w": "esquecer", "s": 24.4, "e": 24.88}];
+const ENFASE = new Set(['acabou', 'folgas', 'nao', 'holerite', 'esquecer']);
+
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+
+// ---------- utilidades ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const expoOut = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x));
+const prog = (t, start, dur) => expoOut((t - start) / dur);
+const lin = (t, start, dur) => clamp((t - start) / dur);
+const tw = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function fitFont(text, weight, size, family, maxW) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 20) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px ${family}`;
+  }
+  return s;
+}
+
+// ---------- fundo ----------
+function fundo() {
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.2, W / 2, H * 0.45, H * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+// ---------- título (camada 1) ----------
+function titulo(texto, destaque) {
+  const palavras = texto.split(' ');
+  const size = 96;
+  ctx.font = `900 ${size}px ${SANS}`;
+  const linhas = [];
+  let atual = [];
+  for (const p of palavras) {
+    const teste = [...atual, p].join(' ');
+    if (ctx.measureText(teste).width > SAFE_W && atual.length) { linhas.push(atual); atual = [p]; }
+    else atual.push(p);
+  }
+  linhas.push(atual);
+  const lh = 108;
+  const y0 = linhas.length === 1 ? 410 : 360;
+  ctx.textBaseline = 'alphabetic';
+  linhas.forEach((ln, i) => {
+    const total = ctx.measureText(ln.join(' ')).width;
+    let x = CX - total / 2;
+    for (const p of ln) {
+      ctx.fillStyle = p === destaque ? MAG : WHITE;
+      ctx.fillText(p, x, y0 + i * lh);
+      x += ctx.measureText(p + ' ').width;
+    }
+  });
+}
+
+// ---------- legenda (camada 3) ----------
+function legenda(t) {
+  let atual = null;
+  for (let i = 0; i < WORDS.length; i++) {
+    const w = WORDS[i];
+    const fim = i + 1 < WORDS.length ? WORDS[i + 1].s : w.e + 0.8;
+    if (t >= w.s && t < fim) { atual = w; break; }
+  }
+  if (!atual) return;
+  const raw = atual.w.replace(/[.,?!:]/g, '');
+  const enf = ENFASE.has(tw(raw));
+  const txt = enf ? raw.toLowerCase() : raw.toUpperCase();
+  const fam = enf ? SERIF : SANS;
+  const weight = enf ? 'italic 700' : '900';
+  const size = fitFont(txt, weight, 120, fam, 850);
+  const k = prog(t, atual.s, 0.14);
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.filter = `blur(${((1 - k) * 8).toFixed(2)}px)`;
+  ctx.font = `${weight} ${size}px ${fam}`;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = enf ? MAG : WHITE;
+  ctx.fillText(txt, CX, 1400 + (1 - k) * 10);
+  ctx.restore();
+}
+
+// ---------- celular 9:16 ----------
+function celular(cx, cy, h, alpha = 1) {
+  const w = h * 9 / 16;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  rr(cx - w / 2 - 14, cy - h / 2 - 14, w + 28, h + 28, 48);
+  ctx.fillStyle = '#1c1c1c';
+  ctx.fill();
+  rr(cx - w / 2, cy - h / 2, w, h, 36);
+  ctx.fillStyle = '#121212';
+  ctx.fill();
+  ctx.restore();
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+
+// ================= TELAS =================
+// Tela 1: "6x1" leva o risco vermelho em "acabou"; "5x2" entra em verde em "agora".
+function tela1(t) {
+  titulo('A ESCALA 6X1 ACABOU', 'ACABOU');
+  ctx.save();
+  ctx.textAlign = 'center';
+  const tr = w('acabou');
+  const kr = prog(t, tr, 0.35);
+  ctx.font = `900 300px ${SANS}`;
+  ctx.globalAlpha = 1 - 0.55 * kr;
+  ctx.fillStyle = WHITE;
+  ctx.fillText('6x1', CX, 900);
+  const lw = ctx.measureText('6x1').width + 60;
+  if (kr > 0) {
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = RED; ctx.lineWidth = 26; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(CX - lw / 2, 830);
+    ctx.lineTo(CX - lw / 2 + lw * kr, 830 - 20 * kr);
+    ctx.stroke();
+  }
+  const kn = prog(t, w('agora'), 0.4);
+  if (kn > 0) {
+    ctx.globalAlpha = kn;
+    ctx.fillStyle = GREEN;
+    ctx.font = `900 170px ${SANS}`;
+    ctx.fillText('5x2', CX, 1150 + (1 - kn) * 24);
+  }
+  ctx.restore();
+}
+
+// Tela 2: contador 44 desce para 42 quando a fala diz "42".
+function tela2(t, t0) {
+  titulo('JORNADA MENOR', 'MENOR');
+  const k = prog(t, t0, 0.4);
+  const ts = w('42');
+  const kc = lin(t, ts - 0.05, 0.6);
+  const val = 44 - Math.round(2 * expoOut(kc));
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.textAlign = 'center';
+  ctx.font = `900 380px ${SANS}`;
+  ctx.fillStyle = val === 42 ? GREEN : WHITE;
+  ctx.fillText(String(val), CX - 40, 1010 + (1 - k) * 30);
+  ctx.font = `900 120px ${SANS}`;
+  ctx.fillStyle = WHITE;
+  ctx.textAlign = 'left';
+  const nw = (() => { ctx.font = `900 380px ${SANS}`; return ctx.measureText(String(val)).width; })();
+  ctx.font = `900 120px ${SANS}`;
+  ctx.fillText('h', CX - 40 + nw / 2 + 10, 1010 + (1 - k) * 30);
+  ctx.textAlign = 'center';
+  ctx.font = `700 56px ${SANS}`;
+  ctx.fillStyle = '#9CA3AF';
+  ctx.fillText('POR SEMANA', CX, 1110);
+  // seta descendo ao lado, entra junto com a contagem
+  if (kc > 0) {
+    ctx.globalAlpha = k * expoOut(kc);
+    ctx.fillStyle = GREEN;
+    const ax = CX + 330, ay = 760 + 40 * expoOut(kc);
+    ctx.beginPath();
+    ctx.moveTo(ax - 22, ay); ctx.lineTo(ax + 22, ay); ctx.lineTo(ax + 22, ay + 90);
+    ctx.lineTo(ax + 50, ay + 90); ctx.lineTo(ax, ay + 150); ctx.lineTo(ax - 50, ay + 90);
+    ctx.lineTo(ax - 22, ay + 90); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Tela 3: a semana; sábado e domingo acendem como folga, carimbo PAGAS.
+function tela3(t, t0) {
+  titulo('DUAS FOLGAS', 'FOLGAS');
+  const k = prog(t, t0, 0.4);
+  const dias = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const bw = 112, gap = 12, total = dias.length * bw + (dias.length - 1) * gap;
+  const x0 = CX - total / 2, y = 790 + (1 - k) * 30, bh = 220;
+  const acende = [w('duas'), w('folgas')];
+  ctx.save();
+  ctx.globalAlpha = k;
+  dias.forEach((d, i) => {
+    const x = x0 + i * (bw + gap);
+    const folga = i >= 5;
+    const kf = folga ? prog(t, acende[i - 5], 0.35) : 0;
+    rr(x, y, bw, bh, 20);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fill();
+    if (kf > 0) {
+      ctx.save();
+      rr(x, y, bw, bh, 20); ctx.clip();
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(x, y + bh * (1 - kf), bw, bh * kf);
+      ctx.restore();
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 70px ${SANS}`;
+    ctx.fillStyle = kf > 0.5 ? BG : WHITE;
+    ctx.fillText(d, x + bw / 2, y + bh / 2);
+  });
+  ctx.restore();
+  // carimbo PAGAS em "remuneradas"
+  const ts = w('remuneradas');
+  if (t >= ts) {
+    const ks = prog(t, ts, 0.22);
+    ctx.save();
+    ctx.translate(x0 + total - 120, y + bh + 120);
+    ctx.rotate(-0.12);
+    const sc = 1.7 - 0.7 * ks;
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = ks;
+    ctx.lineWidth = 10; ctx.strokeStyle = MAG;
+    rr(-160, -60, 320, 120, 14); ctx.stroke();
+    ctx.fillStyle = MAG; ctx.font = `900 84px ${SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('PAGAS', 0, 4);
+    ctx.restore();
+  }
+}
+
+// Tela 4: holerite; a linha do salário recebe o selo SEM REDUÇÃO em "não".
+function tela4(t, t0) {
+  titulo('SALÁRIO NÃO CAI', 'NÃO');
+  const k = prog(t, t0, 0.4);
+  const cw = 820, ch = 600, cx0 = CX - cw / 2, cy0 = 640 + (1 - k) * 30;
+  ctx.save();
+  ctx.globalAlpha = k;
+  rr(cx0, cy0, cw, ch, 36);
+  ctx.fillStyle = '#F2EFE8';
+  ctx.fill();
+  ctx.fillStyle = '#1a1a1a';
+  ctx.font = `900 54px ${SANS}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('HOLERITE', cx0 + 60, cy0 + 80);
+  ctx.fillStyle = '#cfcac0';
+  ctx.fillRect(cx0 + 60, cy0 + 130, cw - 120, 4);
+  const linhas = [['Salário base', 'R$ ▮▮▮▮'], ['Jornada', '42 h'], ['Folgas', '2 / semana']];
+  linhas.forEach((l, i) => {
+    const y = cy0 + 210 + i * 110;
+    ctx.fillStyle = '#4b4b4b';
+    ctx.font = `700 46px ${SANS}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(l[0], cx0 + 60, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#111';
+    ctx.font = `900 46px ${SANS}`;
+    ctx.fillText(l[1], cx0 + cw - 60, y);
+  });
+  // destaque da linha do salário varrendo da esquerda para a direita
+  const kl = prog(t, w('salario'), 0.5);
+  if (kl > 0) {
+    ctx.fillStyle = 'rgba(34,197,94,0.22)';
+    rr(cx0 + 36, cy0 + 160, (cw - 72) * kl, 100, 16);
+    ctx.fill();
+  }
+  ctx.restore();
+  const ts = w('nao');
+  if (t >= ts) {
+    const ks = prog(t, ts, 0.22);
+    ctx.save();
+    ctx.translate(CX + 60, cy0 + ch - 75);
+    ctx.rotate(-0.1);
+    const sc = 1.7 - 0.7 * ks;
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = ks;
+    ctx.lineWidth = 10; ctx.strokeStyle = GREEN;
+    rr(-250, -58, 500, 116, 14); ctx.stroke();
+    ctx.fillStyle = GREEN; ctx.font = `900 70px ${SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SEM REDUÇÃO', 0, 4);
+    ctx.restore();
+  }
+}
+
+// Tela 5: linha do tempo 44 h → 42 h (agora) → 40 h (dez/2027).
+function tela5(t, t0) {
+  titulo('PRÓXIMA ETAPA', 'ETAPA');
+  const k = prog(t, t0, 0.4);
+  const pts = [
+    { h: '44h', l: 'ANTES', x: CX - 300 },
+    { h: '42h', l: 'AGORA', x: CX },
+    { h: '40h', l: 'DEZ/2027', x: CX + 300 },
+  ];
+  const y = 900 + (1 - k) * 30;
+  const k1 = prog(t, t0 + 0.2, 0.6);          // linha até "agora"
+  const k2 = lin(t, w('2027'), w('40') - w('2027'));         // linha até 2027
+  const k3 = prog(t, w('40'), 0.35);          // 40h acende
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.moveTo(pts[0].x, y); ctx.lineTo(pts[2].x, y); ctx.stroke();
+  ctx.strokeStyle = MAG;
+  ctx.beginPath(); ctx.moveTo(pts[0].x, y); ctx.lineTo(pts[0].x + 300 * k1 + 300 * k2, y); ctx.stroke();
+  // marcador que percorre a linha até 2027 (o trecho entre "2027" e "40" não fica parado)
+  if (k2 > 0 && k3 <= 0) {
+    ctx.beginPath(); ctx.arc(pts[0].x + 300 * k1 + 300 * k2, y, 24, 0, Math.PI * 2);
+    ctx.fillStyle = WHITE; ctx.fill();
+  }
+  pts.forEach((p, i) => {
+    const on = i === 0 ? 1 : i === 1 ? k1 : k3;
+    ctx.beginPath(); ctx.arc(p.x, y, 34, 0, Math.PI * 2);
+    ctx.fillStyle = i === 2 && k3 > 0 ? GREEN : (on > 0.5 ? MAG : '#333');
+    ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `900 ${i === 2 ? 120 : 96}px ${SANS}`;
+    ctx.fillStyle = i === 2 ? (k3 > 0 ? GREEN : `rgb(${Math.round(107 + 130 * k2)},${Math.round(114 + 123 * k2)},${Math.round(128 + 109 * k2)})`) : (i === 0 ? '#6b7280' : WHITE);
+    ctx.fillText(p.h, p.x, y - 80 - (i === 2 ? 14 * k3 : 0));
+    ctx.font = `800 40px ${SANS}`;
+    ctx.fillStyle = '#9CA3AF';
+    ctx.fillText(p.l, p.x, y + 100);
+  });
+  ctx.restore();
+}
+
+// Tela 6: lista que vai ticando: holerite, RH, sindicato.
+function tela6(t, t0) {
+  titulo('NA DÚVIDA, CONFIRA', 'CONFIRA');
+  const k = prog(t, t0, 0.4);
+  const itens = [['Seu holerite', w('holerite')], ['O RH', w('rh')], ['O sindicato', w('sindicato')]];
+  ctx.save();
+  ctx.globalAlpha = k;
+  itens.forEach(([txt, ti], i) => {
+    const y = 700 + i * 190 + (1 - k) * 30;
+    const kc = prog(t, ti, 0.3);
+    const x = CX - 380;
+    rr(x, y, 760, 150, 28);
+    ctx.fillStyle = '#161616'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = kc > 0 ? GREEN : '#2a2a2a'; ctx.stroke();
+    // caixa de seleção
+    rr(x + 40, y + 37, 76, 76, 16);
+    ctx.fillStyle = kc > 0 ? GREEN : '#2a2a2a'; ctx.fill();
+    if (kc > 0) {
+      ctx.strokeStyle = BG; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const p1 = [x + 58, y + 77], p2 = [x + 72, y + 92], p3 = [x + 100, y + 58];
+      ctx.moveTo(...p1);
+      if (kc < 0.5) ctx.lineTo(p1[0] + (p2[0] - p1[0]) * kc * 2, p1[1] + (p2[1] - p1[1]) * kc * 2);
+      else { ctx.lineTo(...p2); ctx.lineTo(p2[0] + (p3[0] - p2[0]) * (kc - 0.5) * 2, p2[1] + (p3[1] - p2[1]) * (kc - 0.5) * 2); }
+      ctx.stroke();
+    }
+    ctx.fillStyle = WHITE; ctx.font = `800 60px ${SANS}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x + 160, y + 77);
+  });
+  ctx.restore();
+}
+
+// Tela 7: CTA. O cursor clica em salvar, o ícone enche e o cursor segue andando até o fim.
+function tela7(t, t0) {
+  titulo('SALVA ESSE VÍDEO', 'SALVA');
+  const k = prog(t, t0, 0.4);
+  const tc = w('salva') + 0.35;
+  const salvo = t >= tc;
+  const kf = prog(t, tc, 0.3);
+  const bx = CX, by = 900 + (1 - k) * 30;
+  ctx.save();
+  ctx.globalAlpha = k;
+  const press = t >= tc - 0.08 && t < tc + 0.1 ? 0.95 : 1;
+  ctx.translate(bx, by);
+  ctx.scale(press, press);
+  // marcador (bookmark)
+  const bw = 300, bh = 400;
+  ctx.beginPath();
+  ctx.moveTo(-bw / 2, -bh / 2); ctx.lineTo(bw / 2, -bh / 2); ctx.lineTo(bw / 2, bh / 2);
+  ctx.lineTo(0, bh / 2 - 110); ctx.lineTo(-bw / 2, bh / 2); ctx.closePath();
+  ctx.lineWidth = 18; ctx.lineJoin = 'round';
+  ctx.strokeStyle = salvo ? MAG : WHITE;
+  if (kf > 0) {
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = MAG; ctx.fillRect(-bw / 2, bh / 2 - bh * kf, bw, bh * kf);
+    ctx.restore();
+  }
+  ctx.stroke();
+  ctx.restore();
+  if (kf > 0) {
+    ctx.save();
+    ctx.globalAlpha = k * kf;
+    ctx.fillStyle = WHITE; ctx.font = `900 64px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('SALVO', CX, by + 290);
+    ctx.restore();
+  }
+  // cursor
+  const alvo = { x: bx + 40, y: by - 20 };
+  const ini = { x: 880, y: 1300 };
+  const km = prog(t, t0 + 0.1, 0.6);
+  let cx = ini.x + (alvo.x - ini.x) * km, cy = ini.y + (alvo.y - ini.y) * km;
+  if (t > tc + 0.2) { const d = t - (tc + 0.2); cx += d * 60; cy += d * 40; }
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(0, 64); ctx.lineTo(16, 49); ctx.lineTo(28, 76); ctx.lineTo(39, 71); ctx.lineTo(27, 45); ctx.lineTo(48, 45); ctx.closePath();
+  ctx.fillStyle = WHITE; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = BG; ctx.stroke();
+  ctx.restore();
+}
+
+// tempo de uma palavra falada (n = qual ocorrência)
+function w(nome, n = 0) {
+  const hits = WORDS.filter(x => tw(x.w) === nome);
+  return hits[Math.min(n, hits.length - 1)].s;
+}
+
+const TELAS = [
+  { f: tela1, a: 0.0 },
+  { f: tela2, a: 3.15 },
+  { f: tela3, a: 7.75 },
+  { f: tela4, a: 9.8 },
+  { f: tela5, a: 11.95 },
+  { f: tela6, a: 17.75 },
+  { f: tela7, a: 23.35 },
+];
+TELAS.forEach((s, i) => s.b = i + 1 < TELAS.length ? TELAS[i + 1].a : DUR + 1);
+const TR = 0.22;
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  fundo();
+  TELAS.forEach((s, i) => {
+    if (t < s.a - 0.001 || t >= s.b + TR) return;
+    // saída: desfoque nos últimos TR s, sobreposta à entrada da próxima
+    let alpha = 1, blur = 0;
+    if (t >= s.b) { const k = expoOut((t - s.b) / TR); alpha = 1 - k; blur = 14 * k; }
+    else if (i > 0) { const k = expoOut((t - s.a) / TR); alpha = k; blur = 14 * (1 - k); }
+    if (alpha <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (blur > 0.05) ctx.filter = `blur(${blur.toFixed(2)}px)`;
+    s.f(t, s.a);
+    ctx.restore();
+  });
+  legenda(t);
+}
+
+window.render = render;
+window.DUR = DUR;
+document.fonts.load(`900 96px ${SANS}`).then(() => document.fonts.load(`italic 700 96px ${SERIF}`)).then(() => {
+  window.pronto = true;
+  if (!navigator.webdriver) {
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+    loop();
+  }
+});
+</script>
+</body>
+</html>
