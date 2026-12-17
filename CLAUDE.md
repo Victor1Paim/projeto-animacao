@@ -18,7 +18,8 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 |---|---|---|
 | Trilha sonora | ElevenLabs (música) | `apis/elevenlabs_music.py` |
 | Transcrição com tempo por palavra e por frase | OpenAI Whisper | `apis/whisper.py` |
-| Voz e imagem, se necessário | Gemini | `apis/gemini.py` |
+| Voz (narração) | ElevenLabs (voz "Beto", `eleven_multilingual_v2`) | ver `producao/teste-15s/LEIAME.md` |
+| Imagem, se necessário | Gemini | `apis/gemini.py` |
 
 - `checar_apis.py` testa as chaves sem gastar créditos.
 - Os modelos do Gemini podem ser trocados no `.env`.
@@ -30,14 +31,15 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 - Ferramentas locais disponíveis: `ffmpeg` e `yt-dlp`.
 - Responda em português.
 
-## Estado em 15/12/2026
+## Estado em 17/12/2026
 
-- **ElevenLabs:** a chave funciona (plano Creator). A geração de trilha ainda não foi testada.
+- **ElevenLabs:** a chave funciona (plano Creator). Voz e trilha testadas e funcionando no teste de 15 s.
 - **Whisper:** a chave funciona.
 - **Gemini:** a chave funciona. A geração de imagem ainda não foi testada.
-- **Voz do Gemini:** não funciona. A conta não lista modelo de voz e o servidor recusou o áudio. Para a voz, a proposta é usar o ElevenLabs, que o plano já cobre. Isso ainda não foi decidido.
+- **Voz:** decidido em 17/12/2026: a narração é feita no ElevenLabs (voz "Beto", pt-BR). A voz do Gemini não funciona nesta conta.
 - **Skills:** há 32 skills de animação em `.claude/skills`, copiadas do repositório Victor1Paim.
 - **Referências:** a pasta `referencias/` existe, mas nenhum vídeo chegou ainda.
+- **Primeiro teste:** `producao/teste-15s/` (motion de 15 s no guia `estilo/motion-sva.md`, montado a partir do segundo cérebro do Método SVA).
 
 ## Fluxo para cada vídeo de referência
 
@@ -50,7 +52,5 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 
 ## Próximos passos
 
-1. Rodar `python checar_apis.py`.
-2. Decidir qual serviço faz a voz (ElevenLabs ou Gemini).
-3. Testar a geração de imagem do Gemini e a de trilha do ElevenLabs.
-4. Receber os vídeos de referência e seguir o fluxo acima.
+1. Testar a geração de imagem do Gemini.
+2. Receber os vídeos de referência e seguir o fluxo acima.
