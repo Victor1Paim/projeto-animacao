@@ -35,7 +35,7 @@ O trabalho segue três etapas: **analisar as referências → escrever um guia d
 
 - **ElevenLabs:** a chave funciona (plano Creator). Voz e trilha testadas e funcionando no teste de 15 s.
 - **Whisper:** a chave funciona.
-- **Gemini:** a chave funciona. Imagem testada em 17/12/2026 com `gemini-2.5-flash-image` (ver `producao/teste-imagem/`): sai 1024x1024 ou, com formato 9:16, 768x1344. O fundo pedido como `#0B0B0B` sai quase preto (`#030303`), e as cores de marca não saem exatas. Outros modelos de imagem na conta: `gemini-3-pro-image`, `gemini-3.1-flash-image`, `gemini-3.1-flash-lite-image`.
+- **Gemini:** a chave funciona. Imagem testada em 17/12/2026 com `gemini-2.5-flash-image` (ver `producao/teste-imagem/`): sai 1024x1024 ou, com formato 9:16, 768x1344. O fundo pedido como `#0B0B0B` sai quase preto (`#030303`), e as cores de marca não saem exatas. Com `gemini-3-pro-image` (`GEMINI_IMAGE_MODEL`) o fundo e as cores saem quase exatos (fundo `#0C0C0C`, magenta perto de `#D6006E`), e com `GEMINI_IMAGE_SIZE=2K` a imagem 9:16 sai em 1536x2752 (JPEG), acima de 1080x1920. Para peças finais, usar o modelo pro com 2K. Também há `gemini-3.1-flash-image` e `gemini-3.1-flash-lite-image`, não testados.
 - **Voz:** decidido em 17/12/2026: a narração é feita no ElevenLabs (voz "Beto", pt-BR). A voz do Gemini não funciona nesta conta.
 - **Skills:** há 32 skills de animação em `.claude/skills`, copiadas do repositório Victor1Paim.
 - **Referências:** a pasta `referencias/` existe, mas nenhum vídeo chegou ainda.

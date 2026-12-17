@@ -63,7 +63,11 @@ def gerar_imagem(prompt: str, saida: str, formato: str | None = None) -> Path:
     if formato:
         config = types.GenerateContentConfig(
             response_modalities=["IMAGE"],
-            image_config=types.ImageConfig(aspect_ratio=formato),
+            image_config=types.ImageConfig(
+                aspect_ratio=formato,
+                # 1K, 2K ou 4K: só os modelos 3.x aceitam
+                **({"image_size": os.getenv("GEMINI_IMAGE_SIZE")} if os.getenv("GEMINI_IMAGE_SIZE") else {}),
+            ),
         )
     resp = _cliente().models.generate_content(
         model=os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image"),
@@ -73,6 +77,10 @@ def gerar_imagem(prompt: str, saida: str, formato: str | None = None) -> Path:
     for part in resp.candidates[0].content.parts:
         if part.inline_data:
             out = Path(saida)
+            # o modelo pode devolver JPEG mesmo quando a saída pede .png: usa a extensão certa
+            ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(part.inline_data.mime_type)
+            if ext and out.suffix.lower() not in ({".jpg", ".jpeg"} if ext == ".jpg" else {ext}):
+                out = out.with_suffix(ext)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(part.inline_data.data)
             return out
