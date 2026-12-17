@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Teste 15 s: uma ideia por tela</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; width: 360px; height: 640px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Motion de teste: 15 s, 1080x1920, 30 fps.
+// Regras (Método SVA, módulo 7): três camadas fixas (título, elemento, legenda),
+// fundo liso #0B0B0B com vinheta, uma cor de destaque (#E6007A), verde = certo,
+// vermelho = erro, no máximo 2 famílias de fonte, área segura x 70-940 / y 250-1440,
+// um micro movimento por tela, entrada e saída por desfoque de 0,22 s com curva
+// de saída exponencial sem overshoot, câmera parada, fim que não congela.
+const W = 1080, H = 1920, DUR = 15.0;
+const CX = 505;               // centro da área segura (70 a 940)
+const SAFE_W = 870;
+const MAG = '#E6007A', GREEN = '#22C55E', RED = '#EF4444', BG = '#0B0B0B', WHITE = '#F5F5F5';
+const SANS = 'Inter', SERIF = 'DejaVu Serif';
+
+const WORDS = [{"w": "Sabe", "s": 0.4, "e": 0.68}, {"w": "por", "s": 0.68, "e": 0.92}, {"w": "que", "s": 0.92, "e": 0.98}, {"w": "seu", "s": 0.98, "e": 1.18}, {"w": "vídeo", "s": 1.18, "e": 1.38}, {"w": "cansa", "s": 1.38, "e": 1.8}, {"w": "Muita", "s": 2.3, "e": 2.54}, {"w": "coisa", "s": 2.54, "e": 2.7}, {"w": "na", "s": 2.7, "e": 2.9}, {"w": "tela", "s": 2.9, "e": 3.04}, {"w": "ao", "s": 3.22, "e": 3.3}, {"w": "mesmo", "s": 3.3, "e": 3.56}, {"w": "tempo", "s": 3.56, "e": 3.88}, {"w": "A", "s": 4.34, "e": 4.34}, {"w": "regra", "s": 4.34, "e": 4.52}, {"w": "é", "s": 4.52, "e": 4.78}, {"w": "simples", "s": 4.78, "e": 5.16}, {"w": "uma", "s": 5.64, "e": 5.76}, {"w": "ideia", "s": 5.76, "e": 5.96}, {"w": "por", "s": 5.96, "e": 6.36}, {"w": "tela", "s": 6.36, "e": 6.66}, {"w": "Título", "s": 7.3, "e": 7.38}, {"w": "em", "s": 7.38, "e": 7.68}, {"w": "cima", "s": 7.68, "e": 7.98}, {"w": "elemento", "s": 8.38, "e": 8.74}, {"w": "no", "s": 8.74, "e": 8.96}, {"w": "meio", "s": 8.96, "e": 9.26}, {"w": "legenda", "s": 9.84, "e": 10.04}, {"w": "embaixo", "s": 10.04, "e": 10.66}, {"w": "testa", "s": 11.2, "e": 11.42}, {"w": "no", "s": 11.42, "e": 11.6}, {"w": "próximo", "s": 11.6, "e": 12.04}, {"w": "e", "s": 12.04, "e": 12.32}, {"w": "comenta", "s": 12.32, "e": 12.7}, {"w": "aqui", "s": 12.7, "e": 13.0}];
+const ENFASE = new Set(['cansa', 'simples', 'ideia', 'embaixo', 'aqui']);
+
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+
+// ---------- utilidades ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const expoOut = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x));
+const prog = (t, start, dur) => expoOut((t - start) / dur);
+const lin = (t, start, dur) => clamp((t - start) / dur);
+const tw = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function fitFont(text, weight, size, family, maxW) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 20) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px ${family}`;
+  }
+  return s;
+}
+
+// ---------- fundo ----------
+function fundo() {
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.2, W / 2, H * 0.45, H * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+// ---------- título (camada 1) ----------
+function titulo(texto, destaque) {
+  const palavras = texto.split(' ');
+  const size = 96;
+  ctx.font = `900 ${size}px ${SANS}`;
+  const linhas = [];
+  let atual = [];
+  for (const p of palavras) {
+    const teste = [...atual, p].join(' ');
+    if (ctx.measureText(teste).width > SAFE_W && atual.length) { linhas.push(atual); atual = [p]; }
+    else atual.push(p);
+  }
+  linhas.push(atual);
+  const lh = 108;
+  const y0 = linhas.length === 1 ? 410 : 360;
+  ctx.textBaseline = 'alphabetic';
+  linhas.forEach((ln, i) => {
+    const total = ctx.measureText(ln.join(' ')).width;
+    let x = CX - total / 2;
+    for (const p of ln) {
+      ctx.fillStyle = p === destaque ? MAG : WHITE;
+      ctx.fillText(p, x, y0 + i * lh);
+      x += ctx.measureText(p + ' ').width;
+    }
+  });
+}
+
+// ---------- legenda (camada 3) ----------
+function legenda(t) {
+  let atual = null;
+  for (let i = 0; i < WORDS.length; i++) {
+    const w = WORDS[i];
+    const fim = i + 1 < WORDS.length ? WORDS[i + 1].s : w.e + 0.8;
+    if (t >= w.s && t < fim) { atual = w; break; }
+  }
+  if (!atual) return;
+  const raw = atual.w.replace(/[.,?!:]/g, '');
+  const enf = ENFASE.has(tw(raw));
+  const txt = enf ? raw.toLowerCase() : raw.toUpperCase();
+  const fam = enf ? SERIF : SANS;
+  const weight = enf ? 'italic 700' : '900';
+  const size = fitFont(txt, weight, 120, fam, 850);
+  const k = prog(t, atual.s, 0.14);
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.filter = `blur(${((1 - k) * 8).toFixed(2)}px)`;
+  ctx.font = `${weight} ${size}px ${fam}`;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = enf ? MAG : WHITE;
+  ctx.fillText(txt, CX, 1400 + (1 - k) * 10);
+  ctx.restore();
+}
+
+// ---------- celular 9:16 ----------
+function celular(cx, cy, h, alpha = 1) {
+  const w = h * 9 / 16;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  rr(cx - w / 2 - 14, cy - h / 2 - 14, w + 28, h + 28, 48);
+  ctx.fillStyle = '#1c1c1c';
+  ctx.fill();
+  rr(cx - w / 2, cy - h / 2, w, h, 36);
+  ctx.fillStyle = '#121212';
+  ctx.fill();
+  ctx.restore();
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+
+// ================= TELAS =================
+// Tela 1: o problema. Celular enchendo de coisa.
+const CLUTTER = (() => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cores = [WHITE, MAG, RED, GREEN, '#9CA3AF'];
+  return Array.from({ length: 26 }, (_, i) => ({
+    x: rnd(), y: rnd(), s: 0.12 + rnd() * 0.28, circ: rnd() > 0.55,
+    cor: cores[i % cores.length], a: 0.55 + rnd() * 0.45, t: 0.15 + i * 0.05, rot: (rnd() - 0.5) * 0.6,
+  }));
+})();
+
+function tela1(t) {
+  titulo('SEU VÍDEO CANSA?', 'CANSA?');
+  const p = celular(CX, 890, 760);
+  ctx.save();
+  rr(p.x, p.y, p.w, p.h, 36);
+  ctx.clip();
+  for (const it of CLUTTER) {
+    const k = prog(t, it.t, 0.3);
+    if (k <= 0) continue;
+    const s = it.s * p.w * k;
+    const x = p.x + it.x * p.w, y = p.y + it.y * p.h;
+    ctx.save();
+    ctx.globalAlpha = it.a * k;
+    ctx.translate(x, y);
+    ctx.rotate(it.rot);
+    ctx.fillStyle = it.cor;
+    if (it.circ) { ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, Math.PI * 2); ctx.fill(); }
+    else { rr(-s / 2, -s * 0.3, s, s * 0.6, 10); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Tela 2: três riscos vermelhos, um por palavra falada.
+function tela2(t, t0) {
+  titulo('TUDO AO MESMO TEMPO', 'TUDO');
+  const itens = ['BRILHO', 'FUMAÇA', 'PARTÍCULA'];
+  const riscos = [w('muita'), w('tela', 0), w('tempo')];
+  ctx.save();
+  ctx.textAlign = 'center';
+  itens.forEach((txt, i) => {
+    const y = 760 + i * 190;
+    const entra = prog(t, t0 + 0.05 + i * 0.08, 0.35);
+    const rk = prog(t, riscos[i], 0.32);
+    ctx.font = `900 130px ${SANS}`;
+    ctx.globalAlpha = entra * (1 - 0.6 * rk);
+    ctx.fillStyle = WHITE;
+    ctx.fillText(txt, CX, y + (1 - entra) * 30);
+    const largura = ctx.measureText(txt).width + 40;
+    if (rk > 0) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(CX - largura / 2, y - 44);
+      ctx.lineTo(CX - largura / 2 + largura * rk, y - 44 - 6 * rk);
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+
+// Tela 3: o carimbo REGRA bate sobre o cartão.
+function tela3(t, t0) {
+  titulo('UMA IDEIA POR TELA', 'IDEIA');
+  const k = prog(t, t0, 0.4);
+  const cw = 800, ch = 640, cy = 900;
+  ctx.save();
+  ctx.globalAlpha = k;
+  rr(CX - cw / 2, cy - ch / 2 + (1 - k) * 30, cw, ch, 40);
+  ctx.fillStyle = '#161616';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#2a2a2a';
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  // número sobe de 0 a 1 quando a fala diz "uma"
+  const kn = prog(t, w('uma') - 0.05, 0.35);
+  ctx.fillStyle = WHITE;
+  ctx.font = `900 380px ${SANS}`;
+  ctx.fillText(kn > 0.5 ? '1' : '0', CX, cy + 110 + (1 - kn) * 0);
+  ctx.globalAlpha = k * (kn > 0.5 ? 1 : 0.25);
+  ctx.font = `800 56px ${SANS}`;
+  ctx.fillStyle = '#9CA3AF';
+  ctx.fillText('IDEIA POR TELA', CX, cy + 230);
+  ctx.restore();
+  // carimbo
+  const ts = w('simples');
+  const ks = prog(t, ts, 0.22);
+  if (t >= ts) {
+    ctx.save();
+    ctx.translate(CX + 210, cy - 230);
+    ctx.rotate(-0.16);
+    const sc = 1.7 - 0.7 * ks;
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = ks;
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = MAG;
+    rr(-170, -62, 340, 124, 14);
+    ctx.stroke();
+    ctx.fillStyle = MAG;
+    ctx.font = `900 84px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('REGRA', 0, 4);
+    ctx.restore();
+  }
+}
+
+// Tela 4: as três camadas acendem no celular, uma por palavra.
+function tela4(t, t0) {
+  titulo('TRÊS CAMADAS FIXAS', 'CAMADAS');
+  const k = prog(t, t0, 0.4);
+  ctx.save();
+  ctx.globalAlpha = k;
+  const p = celular(CX, 900 + (1 - k) * 30, 760);
+  const pad = 30;
+  const blocos = [
+    { nome: 'TÍTULO', y: p.y + 70, h: 90, t: w('titulo') },
+    { nome: 'ELEMENTO', y: p.y + 220, h: 300, t: w('elemento') },
+    { nome: 'LEGENDA', y: p.y + p.h - 200, h: 90, t: w('legenda') },
+  ];
+  for (const b of blocos) {
+    const x = p.x + pad, bw = p.w - pad * 2;
+    const kb = prog(t, b.t, 0.4);
+    rr(x, b.y, bw, b.h, 18);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = kb > 0 ? GREEN : '#3a3a3a';
+    ctx.stroke();
+    if (kb > 0) {
+      ctx.save();
+      rr(x, b.y, bw, b.h, 18);
+      ctx.clip();
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(x, b.y, bw * kb, b.h);
+      ctx.restore();
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 ${b.h > 100 ? 52 : 40}px ${SANS}`;
+    ctx.fillStyle = kb > 0.5 ? BG : '#6b7280';
+    ctx.fillText(b.nome, x + bw / 2, b.y + b.h / 2 + 2);
+  }
+  ctx.restore();
+}
+
+// Tela 5: CTA. Comentário digitado, Seguir vira Seguindo, cursor não para.
+function tela5(t, t0) {
+  titulo('SUA VEZ', 'VEZ');
+  const k = prog(t, t0, 0.4);
+  const bw = 860, bx = CX - bw / 2;
+  ctx.save();
+  ctx.globalAlpha = k;
+  // cartão do perfil
+  const py = 640 + (1 - k) * 30;
+  rr(bx, py, bw, 230, 32);
+  ctx.fillStyle = '#161616';
+  ctx.fill();
+  ctx.fillStyle = MAG;
+  ctx.beginPath(); ctx.arc(bx + 110, py + 115, 62, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = WHITE;
+  ctx.font = `800 48px ${SANS}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('@seu.perfil', bx + 200, py + 85);
+  ctx.fillStyle = '#9CA3AF';
+  ctx.font = `600 34px ${SANS}`;
+  ctx.fillText('motion por código', bx + 200, py + 140);
+  // botão
+  const tc = 13.15;
+  const seguindo = t >= tc;
+  const kb = prog(t, tc, 0.25);
+  const btw = 250, bth = 84, btx = bx + bw - btw - 30, bty = py + 115 - bth / 2;
+  const press = t >= tc - 0.08 && t < tc + 0.1 ? 0.96 : 1;
+  ctx.save();
+  ctx.translate(btx + btw / 2, bty + bth / 2);
+  ctx.scale(press, press);
+  rr(-btw / 2, -bth / 2, btw, bth, 20);
+  if (seguindo) { ctx.fillStyle = `rgba(40,40,40,${kb})`; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#444'; ctx.stroke(); }
+  else { ctx.fillStyle = MAG; ctx.fill(); }
+  ctx.fillStyle = WHITE;
+  ctx.font = `800 38px ${SANS}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(seguindo ? 'Seguindo' : 'Seguir', 0, 2);
+  ctx.restore();
+  // caixa de comentário com digitação
+  const cy = 920 + (1 - k) * 30;
+  rr(bx, cy, bw, 150, 75);
+  ctx.fillStyle = '#161616';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#2f2f2f';
+  ctx.stroke();
+  const frase = 'TESTEI E FUNCIONOU';
+  const n = Math.floor(clamp((t - (t0 + 0.45)) * 14, 0, frase.length));
+  ctx.textAlign = 'left';
+  ctx.font = `800 52px ${SANS}`;
+  const txt = frase.slice(0, n);
+  ctx.fillStyle = n ? WHITE : '#6b7280';
+  ctx.fillText(n ? txt : 'Comente aqui...', bx + 60, cy + 77);
+  const cw = n ? ctx.measureText(txt).width : 0;
+  if (Math.floor(t * 2.5) % 2 === 0) { ctx.fillStyle = MAG; ctx.fillRect(bx + 62 + cw, cy + 45, 5, 62); }
+  // enviar
+  const ke = prog(t, t0 + 0.45 + frase.length / 14, 0.3);
+  ctx.fillStyle = ke > 0 ? GREEN : '#333';
+  ctx.beginPath(); ctx.arc(bx + bw - 80, cy + 75, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = BG;
+  ctx.beginPath();
+  ctx.moveTo(bx + bw - 100, cy + 55); ctx.lineTo(bx + bw - 54, cy + 75); ctx.lineTo(bx + bw - 100, cy + 95); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // cursor: vai até o botão, clica e continua andando até o último quadro
+  const alvo = { x: btx + btw / 2 + 20, y: bty + bth / 2 + 14 };
+  const ini = { x: 900, y: 1250 };
+  const km = prog(t, 12.45, 0.65);
+  let cx = ini.x + (alvo.x - ini.x) * km, cyc = ini.y + (alvo.y - ini.y) * km;
+  if (t > tc + 0.2) { const d = t - (tc + 0.2); cx -= d * 70; cyc += d * 46; }
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.translate(cx, cyc);
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(0, 64); ctx.lineTo(16, 49); ctx.lineTo(28, 76); ctx.lineTo(39, 71); ctx.lineTo(27, 45); ctx.lineTo(48, 45); ctx.closePath();
+  ctx.fillStyle = WHITE; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = BG; ctx.stroke();
+  ctx.restore();
+}
+
+// tempo de uma palavra falada (n = qual ocorrência)
+function w(nome, n = 0) {
+  const hits = WORDS.filter(x => tw(x.w) === nome);
+  return hits[Math.min(n, hits.length - 1)].s;
+}
+
+const TELAS = [
+  { f: tela1, a: 0.0 },
+  { f: tela2, a: 2.25 },
+  { f: tela3, a: 4.3 },
+  { f: tela4, a: 7.15 },
+  { f: tela5, a: 11.05 },
+];
+TELAS.forEach((s, i) => s.b = i + 1 < TELAS.length ? TELAS[i + 1].a : DUR + 1);
+const TR = 0.22;
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  fundo();
+  TELAS.forEach((s, i) => {
+    if (t < s.a - 0.001 || t >= s.b + TR) return;
+    // saída: desfoque nos últimos TR s, sobreposta à entrada da próxima
+    let alpha = 1, blur = 0;
+    if (t >= s.b) { const k = expoOut((t - s.b) / TR); alpha = 1 - k; blur = 14 * k; }
+    else if (i > 0) { const k = expoOut((t - s.a) / TR); alpha = k; blur = 14 * (1 - k); }
+    if (alpha <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (blur > 0.05) ctx.filter = `blur(${blur.toFixed(2)}px)`;
+    s.f(t, s.a);
+    ctx.restore();
+  });
+  legenda(t);
+}
+
+window.render = render;
+window.DUR = DUR;
+document.fonts.load(`900 96px ${SANS}`).then(() => document.fonts.load(`italic 700 96px ${SERIF}`)).then(() => {
+  window.pronto = true;
+  if (!navigator.webdriver) {
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+    loop();
+  }
+});
+</script>
+</body>
+</html>
